@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CargoFlow | Global Logistics</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172b42;
+}
+
+header {
+    background: #0b2038;
+    color: white;
+    padding: 24px 32px;
+}
+
+header h1 { margin: 0; }
+
+header p { color: #94a3b8; }
+
+main {
+    max-width: 1400px;
+    margin: auto;
+    padding: 28px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.card, section {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.card h2 {
+    color: #008f83;
+    font-size: 30px;
+    margin: 12px 0 0;
+}
+
+section { margin-bottom: 24px; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+}
+
+button {
+    background: #008f83;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 16px;
+    font-weight: bold;
+}
+
+button:hover { background: #00756c; }
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+th { background: #f8fafc; }
+
+.recommended { background: #e6f7f3; }
+
+.note {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.status {
+    color: #008f83;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>CargoFlow</h1>
+    <p>Global Logistics Intelligence Platform</p>
+</header>
+
+<main>
+
+<div class="metrics">
+    <div class="card">
+        Total Shipments
+        <h2 id="shipmentCount">0</h2>
+    </div>
+
+    <div class="card">
+        Estimated Shipping Cost
+        <h2 id="totalCost">$0</h2>
+    </div>
+
+    <div class="card">
+        Estimated CO₂ (kg)
+        <h2 id="totalCarbon">0</h2>
+    </div>
+
+    <div class="card">
+        Average Delivery Time
+        <h2 id="averageTime">0 days</h2>
+    </div>
+</div>
+
+<section>
+    <h2>Shipment Configuration</h2>
+
+    <form id="shipmentForm">
+        <div class="form-grid">
+
+            <label>Origin
+                <select id="origin">
+                    <option>Los Angeles</option>
+                    <option>Shanghai</option>
+                    <option>Rotterdam</option>
+                    <option>Singapore</option>
+                    <option>Dubai</option>
+                </select>
+            </label>
+
+            <label>Destination
+                <select id="destination">
+                    <option>Shanghai</option>
+                    <option>Los Angeles</option>
+                    <option>Rotterdam</option>
+                    <option>Singapore</option>
+                    <option>Dubai</option>
+                </select>
+            </label>
+
+            <label>Cargo Weight (kg)
+                <input id="weight" type="number"
+                       min="1" value="1000" required>
+            </label>
+
+            <label>Container Type
+                <select id="container">
+                    <option>20-foot standard</option>
+                    <option>40-foot standard</option>
+                    <option>40-foot high cube</option>
+                    <option>Refrigerated</option>
+                </select>
+            </label>
+
+            <label>Optimization Priority
+                <select id="priority">
+                    <option value="cost">Lowest Cost</option>
+                    <option value="time">Fastest Delivery</option>
+                    <option value="carbon">Lowest Emissions</option>
+                    <option value="balanced">Balanced</option>
+                </select>
+            </label>
+
+            <label>Disruption Risk
+                <select id="risk">
+                    <option value="0.05">Low</option>
+                    <option value="0.20">Moderate</option>
+                    <option value="0.40">High</option>
+                </select>
+            </label>
+
+        </div>
+
+        <button type="submit">Optimize Shipment</button>
+    </form>
+</section>
+
+<section>
+    <h2>Transportation Recommendations</h2>
+    <p id="recommendation">Configure a shipment to begin.</p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Transport Mode</th>
+                    <th>Estimated Cost</th>
+                    <th>Delivery Time</th>
+                    <th>CO₂ (kg)</th>
+                    <th>Recommendation</th>
+                </tr>
+            </thead>
+            <tbody id="routeResults"></tbody>
+        </table>
+    </div>
+
+    <button id="saveButton" disabled>
+        Create Recommended Shipment
+    </button>
+
+    <p class="note">
+        Estimates use illustrative transportation rates
+        and distances, not live carrier data.
+    </p>
+</section>
+
+<section>
+    <h2>Shipment Management</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Shipment ID</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Container</th>
+                    <th>Mode</th>
+                    <th>Cost</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="shipmentTable"></tbody>
+        </table>
+    </div>
+</section>
+
+</main>
+
+<script>
+
+// Illustrative city coordinates
+const cities = {
+    "Los Angeles": [34.05, -118.24],
+    "Shanghai": [31.23, 121.47],
+    "Rotterdam": [51.92, 4.48],
+    "Singapore": [1.35, 103.82],
+    "Dubai": [25.20, 55.27]
+};
+
+// Illustrative cost, speed and emissions parameters
+const transportModes = [
+    {
+        name: "Ocean Freight",
+        rate: 0.00012,
+        speed: 650,
+        emissions: 0.015,
+        handling: 3,
+        distanceFactor: 1.35
+    },
+    {
+        name: "Air Freight",
+        rate: 0.00055,
+        speed: 8500,
+        emissions: 0.60,
+        handling: 1,
+        distanceFactor: 1.05
+    }
+];
+
+let shipments = [];
+
+try {
+    shipments = JSON.parse(
+        localStorage.getItem("cargoFlowShipments") || "[]"
+    );
+} catch {
+    shipments = [];
+}
+
+let recommendedRoute = null;
+
+const get = id => document.getElementById(id);
+
+const currency = value =>
+    new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+    }).format(value);
+
+// Haversine distance calculation
+function calculateDistance(origin, destination) {
+    const radians = degrees => degrees * Math.PI / 180;
+
+    const [lat1, lon1] = cities[origin].map(radians);
+    const [lat2, lon2] = cities[destination].map(radians);
+
+    const a =
+        Math.sin((lat2 - lat1) / 2) ** 2 +
+        Math.cos(lat1) * Math.cos(lat2) *
+        Math.sin((lon2 - lon1) / 2) ** 2;
+
+    return 6371 * 2 *
+        Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
+// Transportation optimization engine
+function optimizeShipment(event) {
+    event.preventDefault();
+
+    const origin = get("origin").value;
+    const destination = get("destination").value;
+    const weight = Number(get("weight").value);
+    const container = get("container").value;
+    const priority = get("priority").value;
+    const risk = Number(get("risk").value);
+
+    if (origin === destination) {
+        alert("Origin and destination must be different.");
+        return;
+    }
+
+    if (!Number.isFinite(weight) || weight <= 0) {
+        alert("Enter a valid cargo weight.");
+        return;
+    }
+
+    const distance = calculateDistance(origin, destination);
+
+    const refrigerationFactor =
+        container === "Refrigerated" ? 1.25 : 1;
+
+    const routes = transportModes.map(mode => {
+        const routeDistance =
+            distance * mode.distanceFactor;
+
+        const cost =
+            weight * routeDistance * mode.rate *
+            refrigerationFactor * (1 + risk * 0.25);
+
+        const time = Math.ceil(
+            (routeDistance / mode.speed + mode.handling)
+            * (1 + risk)
+        );
+
+        const carbon =
+            (weight / 1000) *
+            routeDistance *
+            mode.emissions;
+
+        return {
+            origin,
+            destination,
+            weight,
+            container,
+            mode: mode.name,
+            cost,
+            time,
+            carbon
+        };
+    });
+
+    const maxCost = Math.max(...routes.map(r => r.cost));
+    const maxTime = Math.max(...routes.map(r => r.time));
+    const maxCarbon = Math.max(...routes.map(r => r.carbon));
+
+    function score(route) {
+        if (priority === "cost") return route.cost;
+        if (priority === "time") return route.time;
+        if (priority === "carbon") return route.carbon;
+
+        return (
+            0.40 * route.cost / maxCost +
+            0.35 * route.time / maxTime +
+            0.25 * route.carbon / maxCarbon
+        );
+    }
+
+    routes.sort((a, b) => score(a) - score(b));
+
+    recommendedRoute = routes[0];
+
+    get("recommendation").textContent =
+        `${recommendedRoute.mode} is recommended for ` +
+        `${origin} → ${destination}. Estimated delivery: ` +
+        `${recommendedRoute.time} days.`;
+
+    get("routeResults").innerHTML = routes.map((route, i) => `
+        <tr class="${i === 0 ? "recommended" : ""}">
+            <td>${route.mode}</td>
+            <td>${currency(route.cost)}</td>
+            <td>${route.time} days</td>
+            <td>${route.carbon.toFixed(1)}</td>
+            <td>${i === 0 ? "Recommended" : "Alternative"}</td>
+        </tr>
+    `).join("");
+
+    get("saveButton").disabled = false;
+}
+
+// Create a standardized shipment record
+function createShipment() {
+    if (!recommendedRoute) return;
+
+    shipments.push({
+        ...recommendedRoute,
+        id: "CF-" + Date.now(),
+        status: "Planned",
+        createdAt: new Date().toISOString()
+    });
+
+    try {
+        localStorage.setItem(
+            "cargoFlowShipments",
+            JSON.stringify(shipments)
+        );
+    } catch {
+        alert("Shipment saved for this session only.");
+    }
+
+    recommendedRoute = null;
+    get("saveButton").disabled = true;
+
+    updateDashboard();
+}
+
+// Update logistics performance metrics
+function updateDashboard() {
+    const totalCost = shipments.reduce(
+        (sum, shipment) => sum + shipment.cost, 0
+    );
+
+    const totalCarbon = shipments.reduce(
+        (sum, shipment) => sum + shipment.carbon, 0
+    );
+
+    const totalTime = shipments.reduce(
+        (sum, shipment) => sum + shipment.time, 0
+    );
+
+    get("shipmentCount").textContent = shipments.length;
+    get("totalCost").textContent = currency(totalCost);
+    get("totalCarbon").textContent = totalCarbon.toFixed(1);
+
+    get("averageTime").textContent =
+        (shipments.length
+            ? (totalTime / shipments.length).toFixed(1)
+            : 0) + " days";
+
+    const table = get("shipmentTable");
+    table.replaceChildren();
+
+    shipments.forEach(shipment => {
+        const row = table.insertRow();
+
+        [
+            shipment.id,
+            shipment.origin,
+            shipment.destination,
+            shipment.container,
+            shipment.mode,
+            currency(shipment.cost),
+            shipment.status
+        ].forEach(value => {
+            row.insertCell().textContent = value;
+        });
+
+        row.lastElementChild.className = "status";
+    });
+}
+
+get("shipmentForm").addEventListener(
+    "submit", optimizeShipment
+);
+
+get("shipmentForm").addEventListener("input", () => {
+    recommendedRoute = null;
+    get("saveButton").disabled = true;
+    get("routeResults").replaceChildren();
+    get("recommendation").textContent =
+        "Shipment configuration changed. Optimize again.";
+});
+
+get("saveButton").addEventListener(
+    "click", createShipment
+);
+
+updateDashboard();
+
+</script>
+</body>
+</html>
